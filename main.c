@@ -17,6 +17,8 @@ typedef struct {
 
 int scanEvent(Event *event, int *obtainedEvents);
 
+int toMin(const Event *e);
+
 int main(void) {
     setlocale(LC_CTYPE, "RUS");
 
@@ -46,4 +48,8 @@ int scanEvent(Event *event, int *obtainedEvents) {
     }
     (*obtainedEvents)++;
     return 0;
+}
+
+int toMin(const Event *e) {
+    return e->h * 60 + e->m;
 }

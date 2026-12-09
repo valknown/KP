@@ -1,7 +1,11 @@
 ﻿#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <locale.h>
+
+#define MAX_EVENTS 100
+#define TIME_LIMIT 30
+#define COUNT_LIMIT 50
+#define FILL_PERCENT 70
+#define ARCHIVE_FILE "archive.txt"
 
 typedef struct {
     int h;
@@ -11,26 +15,35 @@ typedef struct {
     int errors;
 } Event;
 
-int scanEvent(Event *event, int *obtainedEvents, Event *buffer);
+int scanEvent(Event *event, int *obtainedEvents);
 
 int main(void) {
     setlocale(LC_CTYPE, "RUS");
+
     int obtainedEvents = 0;
     int removedEvents = 0;
     int recordedEvents = 0;
-    Event buffer[50];
+
+    Event buffer[MAX_EVENTS];
+    int count = 0;
+
+    FILE *f = fopen(ARCHIVE_FILE, "w");
+    if (f == NULL) {
+        printf("Не удалось открыть файл %s\n", ARCHIVE_FILE);
+        return 1;
+    }
     return 0;
 }
 
-int scanEvent(Event *event, int *obtainedEvents, Event *buffer) {
-    if (scanf("%d:%d %d %d %d", &event->h, &event->m, &event->node, &event->files, &event->errors) != 5) {
+int scanEvent(Event *event, int *obtainedEvents) {
+    char line[256];
+
+    if (fgets(line, sizeof(line), stdin) == NULL) {
         return -1;
     }
+    if (sscanf(line, "%d:%d %d %d %d", &event->h, &event->m, &event->node, &event->files, &event->errors) != 5) {
+        return 1;
+    }
     (*obtainedEvents)++;
-    sprintf(buffer[*obtainedEvents - 1].h, "%02d", event->h);
-    sprintf(buffer[*obtainedEvents - 1].m, "%02d", event->m);
-    sprintf(buffer[*obtainedEvents - 1].node, "%02d", event->node);
-    sprintf(buffer[*obtainedEvents - 1].files, "%02d", event->files);
-    sprintf(buffer[*obtainedEvents - 1].errors, "%02d", event->errors);
     return 0;
 }

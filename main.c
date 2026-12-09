@@ -17,7 +17,9 @@ typedef struct {
 
 int scanEvent(Event *event, int *obtainedEvents);
 
-int toMin(const Event *e);
+int toMin(const Event *event);
+
+int needArchive(const Event *buffer, int count);
 
 int main(void) {
     setlocale(LC_CTYPE, "RUS");
@@ -50,6 +52,23 @@ int scanEvent(Event *event, int *obtainedEvents) {
     return 0;
 }
 
-int toMin(const Event *e) {
-    return e->h * 60 + e->m;
+int toMin(const Event *event) {
+    return event->h * 60 + event->m;
+}
+
+int needArchive(const Event *buffer, int count) {
+    // с первой записи буфера прошло >= 30 минут
+    int dt = toMin(&buffer[count - 1]) - toMin(&buffer[0]);
+    if (dt < 0) {
+        dt += 24 * 60;
+    }
+    int usl1 = (dt >= TIME_LIMIT);
+
+    // накоплено >= 50 записей
+    int usl2 = (count >= COUNT_LIMIT);
+
+    // заполнение >= 70%
+    int usl3 = (count * 100 >= FILL_PERCENT * MAX_EVENTS);
+
+    return (usl1 + usl2 + usl3) >= 2;
 }

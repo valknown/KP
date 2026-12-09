@@ -21,6 +21,8 @@ int toMin(const Event *event);
 
 int needArchive(const Event *buffer, int count);
 
+void archiveBuffer(const Event *buffer, int count, FILE *f, int *removedEvents, int *recordedEvents);
+
 int main(void) {
     setlocale(LC_CTYPE, "RUS");
 
@@ -71,4 +73,25 @@ int needArchive(const Event *buffer, int count) {
     int usl3 = (count * 100 >= FILL_PERCENT * MAX_EVENTS);
 
     return (usl1 + usl2 + usl3) >= 2;
+}
+
+void archiveBuffer(const Event *buffer, int count, FILE *f, int *removedEvents, int *recordedEvents) {
+    Event result[MAX_EVENTS];
+    int resultCount = 0;
+
+    for (int i = 0; i < count; i++) {
+        int duplicate = 0;
+        for (int j = 0; j < resultCount; j++) {
+            // совпадают node и files
+            if (result[j].node == buffer[i].node && result[j].files == buffer[i].files) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (duplicate) {
+            (*removedEvents)++;
+        } else {
+            result[resultCount++] = buffer[i];
+        }
+    }
 }

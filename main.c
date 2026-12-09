@@ -96,7 +96,7 @@ void archiveBuffer(const Event *buffer, int count, FILE *f, int *removedEvents, 
     }
 
     for (int i = 0; i < resultCount; i++) {
-        fprintf(f, "%02d:%02d %02d %d %d\n", result[i].h, result[i].m, result[i].node, result[i].files, result[i].errors);
+        fprintf(f, "%02d:%02d %02d %02d %02d\n", result[i].h, result[i].m, result[i].node, result[i].files, result[i].errors);
     }
     *recordedEvents += resultCount;
 }

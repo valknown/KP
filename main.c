@@ -49,6 +49,10 @@ int main(void) {
         }
     }
 
+    if (obtainedEvents == MAX_INPUT) {
+        printf("Достигнут лимит %d событий, остальной ввод не обработан.\n", MAX_INPUT);
+    }
+
     int start = 0;
     for (int i = 0; i < obtainedEvents; i++) {
         int count = i - start + 1;
@@ -78,7 +82,7 @@ int scanEvent(Event *event, int *obtainedEvents) {
     if (fgets(line, sizeof(line), stdin) == NULL) {
         return -1;
     }
-    if (sscanf(line, "%d:%d %d %d %d", &event->h, &event->m, &event->node, &event->files, &event->errors) != 5) {
+    if (sscanf(line, "%d:%d %d %d %d", &event->h, &event->m, &event->node, &event->files, &event->errors) != 5 || event->h < 0 || event->h > 23 || event->m < 0 || event->m > 59) {
         return 1;
     }
     (*obtainedEvents)++;

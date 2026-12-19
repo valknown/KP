@@ -1,11 +1,11 @@
 #ifndef FUNC_H
-
 #define FUNC_H
+
+#define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
 #include <locale.h>
 
-#define MAX_INPUT 10000
 #define MAX_EVENTS 100
 #define TIME_LIMIT 30
 #define COUNT_LIMIT 50
@@ -26,6 +26,10 @@ int toMin(const Event *event);
 
 int needArchive(const Event *buffer, int count);
 
-void archiveBuffer(const Event *buffer, int count, FILE *f, int *removedEvents, int *recordedEvents);
+int filterDuplicates(const Event *buffer, int count, Event *result);
+
+int writeArchive(const Event *events, int count, FILE *f);
+
+int processBuffer(const Event *buffer, int count, FILE *f, int *removedEvents);
 
 #endif

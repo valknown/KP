@@ -32,6 +32,8 @@ int main(void) {
         }
     }
 
+    recordedEvents += processBuffer(buffer, count, f, &removedEvents);
+
     fclose(f);
 
     printf("\nПолучено сообщений: %d\n", obtainedEvents);

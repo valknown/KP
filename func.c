@@ -52,3 +52,10 @@ int filterDuplicates(const Event *buffer, int count, Event *result) {
     }
     return resultCount;
 }
+
+int writeArchive(const Event *events, int count, FILE *f) {
+    for (int i = 0; i < count; i++) {
+        fprintf(f, "%02d:%02d %02d %02d %02d\n", events[i].h, events[i].m, events[i].node, events[i].files, events[i].errors);
+    }
+    return count;
+}

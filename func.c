@@ -34,8 +34,7 @@ int needArchive(const Event *buffer, int count) {
     return (usl1 + usl2 + usl3) >= 2;
 }
 
-void archiveBuffer(const Event *buffer, int count, FILE *f, int *removedEvents, int *recordedEvents) {
-    Event result[MAX_EVENTS];
+int filterDuplicates(const Event *buffer, int count, Event *result) {
     int resultCount = 0;
 
     for (int i = 0; i < count; i++) {
@@ -47,15 +46,9 @@ void archiveBuffer(const Event *buffer, int count, FILE *f, int *removedEvents, 
                 break;
             }
         }
-        if (duplicate) {
-            (*removedEvents)++;
-        } else {
+        if (!duplicate) {
             result[resultCount++] = buffer[i];
         }
     }
-
-    for (int i = 0; i < resultCount; i++) {
-        fprintf(f, "%02d:%02d %02d %02d %02d\n", result[i].h, result[i].m, result[i].node, result[i].files, result[i].errors);
-    }
-    *recordedEvents += resultCount;
+    return resultCount;
 }

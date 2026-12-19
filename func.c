@@ -1,4 +1,4 @@
-#include "func.h"
+﻿#include "func.h"
 
 int scanEvent(Event *event, int *obtainedEvents) {
     char line[256];
@@ -58,4 +58,12 @@ int writeArchive(const Event *events, int count, FILE *f) {
         fprintf(f, "%02d:%02d %02d %02d %02d\n", events[i].h, events[i].m, events[i].node, events[i].files, events[i].errors);
     }
     return count;
+}
+
+int processBuffer(const Event *buffer, int count, FILE *f, int *removedEvents) {
+    Event result[MAX_EVENTS];
+    int resultCount = filterDuplicates(buffer, count, result);
+
+    *removedEvents += count - resultCount;
+    return writeArchive(result, resultCount, f);
 }

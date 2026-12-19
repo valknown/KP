@@ -1,4 +1,4 @@
-#ifndef FUNC_H
+﻿#ifndef FUNC_H
 #define FUNC_H
 
 #define _CRT_SECURE_NO_WARNINGS

@@ -2,12 +2,14 @@
 
 int main(void) {
     setlocale(LC_CTYPE, "RUS");
-
+    
+    int status;
     int obtainedEvents = 0;
     int removedEvents = 0;
     int recordedEvents = 0;
 
-    Event events[MAX_INPUT];
+   Event buffer[MAX_EVENTS];
+    int count = 0;
 
     FILE *f = fopen(ARCHIVE_FILE, "w");
     if (f == NULL) {
@@ -18,29 +20,16 @@ int main(void) {
     printf("Введите сообщения в формате час:минута node files errors\n");
     printf("конец ввода: Ctrl+Z или Ctrl+D\n\n");
 
-    int status;
-    while (obtainedEvents < MAX_INPUT && (status = scanEvent(&events[obtainedEvents], &obtainedEvents)) != -1) {
+    while ((status = scanEvent(&buffer[count], &obtainedEvents)) != -1) {
         if (status == 1) {
             printf("Ошибка ввода; строка пропущена.\n");
+            continue;
         }
-    }
-
-    if (obtainedEvents == MAX_INPUT) {
-        printf("Достигнут лимит %d событий, остальной ввод не обработан.\n", MAX_INPUT);
-    }
-
-    int start = 0;
-    for (int i = 0; i < obtainedEvents; i++) {
-        int count = i - start + 1;
-        if (needArchive(&events[start], count)) {
-            archiveBuffer(&events[start], count, f, &removedEvents, &recordedEvents);
-            start = i + 1;
+        count++;
+        if (needArchive(buffer, count) || count == MAX_EVENTS) {
+            recordedEvents += processBuffer(buffer, count, f, &removedEvents);
+            count = 0;
         }
-    }
-
-    // остаток
-    if (start < obtainedEvents) {
-        archiveBuffer(&events[start], obtainedEvents - start, f, &removedEvents, &recordedEvents);
     }
 
     fclose(f);
